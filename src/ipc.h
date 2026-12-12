@@ -1,0 +1,29 @@
+#pragma once
+
+struct StanStacji {
+    int pociag_na_peronie;
+    int kierunek;
+    int pasazerow;
+    int rowerow;
+    int dworzec_zamkniety;
+};
+
+enum {
+    SEM_MUTEX = 0,
+    SEM_DRZWI_1,
+    SEM_DRZWI_2,
+    SEM_DRZWI_ROWER,
+    SEM_PERON,
+    LICZBA_SEM
+};
+
+int utworz_pamiec();
+StanStacji* podlacz_pamiec(int shmid);
+void odlacz_pamiec(StanStacji* stan);
+void usun_pamiec(int shmid);
+
+int utworz_semafory();
+void ustaw_semafor(int shmid, int nr, int wartosc);
+void zajmij(int semid, int nr);
+void zwolnij(int semid,int nr);
+void usun_semafory(int semid);
