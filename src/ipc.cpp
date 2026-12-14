@@ -5,6 +5,7 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/sem.h>
+#include <sys/msg.h>
 
 static key_t klucz(char znak){
     key_t k = ftok(".",znak);
@@ -96,5 +97,20 @@ void zwolnij(int semid, int nr){
 void usun_semafory(int semid){
     if(semctl(semid,0,IPC_RMID)== -1){
         perror("semctl IPC_RMID");
+    }
+}
+
+int utworz_kolejke(){
+    int msgid = msgget(klucz('Q'), IPC_CREAT | 0600);
+    if(msgid == -1){
+        perror("msgget");
+        zglos_blad("nie udalo sie utworzyc kolejki");
+    }
+    return msgid;
+}
+
+void usun_kolejke(int msgid){
+    if(msgctl(msgid, IPC_RMID, nullptr) == -1){
+        perror("msgctl IPC_RMID");
     }
 }

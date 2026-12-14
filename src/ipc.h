@@ -27,3 +27,6 @@ void ustaw_semafor(int shmid, int nr, int wartosc);
 void zajmij(int semid, int nr);
 void zwolnij(int semid,int nr);
 void usun_semafory(int semid);
+
+int utworz_kolejke();
+void usun_kolejke(int msgid);
