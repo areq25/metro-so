@@ -6,6 +6,8 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/types.h>
+#include <vector>
+#include <cstdlib>
 
 pid_t uruchom(const char* program, const char* argument){
     fflush(stdout);
@@ -55,9 +57,28 @@ int main(int argc, char* argv[]){
             snprintf(numer, sizeof(numer), "%d", i);
             uruchom("./bin/maszynista", numer);
         }
-        while(wait(nullptr)>0){
 
+        srand(getpid());
+        std::vector<pid_t> pasazerowie;
+        
+        for(int i = 0; i < p.pasazerowie; i++){
+            usleep(rand() % 200000);
+            pasazerowie.push_back(uruchom("./bin/pasazer", nullptr));
         }
+        
+        for(pid_t pid : pasazerowie){
+            waitpid(pid, nullptr, 0);
+        }
+        
+        Komunikat koniec;
+        koniec.mtype = TYP_DO_KASY;
+        koniec.pid = 0;
+        koniec.kierunek = 0;
+        wyslij(msgid, &koniec);
+
+        while(wait(nullptr)>0){
+        }
+
         loguj("main", "wszystkie procesy zakonczone");
         usun_kolejke(msgid);
         odlacz_pamiec(stan);

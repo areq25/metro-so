@@ -114,3 +114,28 @@ void usun_kolejke(int msgid){
         perror("msgctl IPC_RMID");
     }
 }
+
+int pobierz_kolejke(){
+    int msgid = msgget(klucz('Q'), 0600);
+    if(msgid == -1){
+        perror("msgget");
+        zglos_blad("nie udalo sie pobrac kolejki");
+    }
+    return msgid;
+}
+
+void wyslij(int msgid, Komunikat* k){
+    while(msgsnd(msgid, k, sizeof(Komunikat) - sizeof(long), 0) == -1){
+        if(errno == EINTR) continue;
+        perror("msgsnd");
+        zglos_blad("nie udalo sie wyslac komunikatu");
+    }
+}
+
+void odbierz(int msgid, Komunikat* k, long typ){
+    while(msgrcv(msgid, k, sizeof(Komunikat) - sizeof(long), typ, 0) == -1){
+        if(errno == EINTR) continue;
+        perror("msgrcv");
+        zglos_blad("nie udalo sie odebrac komunikatu");
+    }
+}

@@ -30,3 +30,14 @@ void usun_semafory(int semid);
 
 int utworz_kolejke();
 void usun_kolejke(int msgid);
+
+const long TYP_DO_KASY = 1;
+struct Komunikat{
+    long mtype;
+    int pid;
+    int kierunek;
+};
+
+int pobierz_kolejke();
+void wyslij(int msgid, Komunikat* k);
+void odbierz(int msgid, Komunikat* k, long typ);
