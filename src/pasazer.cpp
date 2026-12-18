@@ -14,18 +14,22 @@ int main(){
         if(rand() % 10 == 0){
             rower = 1;
         }
+        int vip = 0;
+        if(rand() % 1000 < PROMIL_VIP){
+            vip = 1;
+        }
 
         int msgid = pobierz_kolejke();
         Komunikat k;
-        k.mtype = TYP_DO_KASY;
+        k.mtype = vip == 1 ? TYP_VIP : TYP_DO_KASY;
         k.pid = getpid();     
         k.kierunek = kierunek;
         wyslij(msgid, &k);
 
         odbierz(msgid, &k, getpid());
     
-        char tekst[96];
-        snprintf(tekst, sizeof(tekst), "kupilem bilet na %c, wiek %d, rower: %s", k.kierunek == 0 ? 'A' : 'B', wiek, rower == 1 ? "tak" : "nie");
+        char tekst[128];
+        snprintf(tekst, sizeof(tekst), "kupilem bilet na %c, wiek %d, rower: %s, vip: %s", k.kierunek == 0 ? 'A' : 'B', wiek, rower == 1 ? "tak" : "nie", vip == 1 ? "tak" : "nie");
         loguj("pasazer", tekst);
     }
     catch(const BladProgramu& e){

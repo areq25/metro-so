@@ -23,7 +23,7 @@ void odlacz_pamiec(StanStacji* stan);
 void usun_pamiec(int shmid);
 
 int utworz_semafory();
-void ustaw_semafor(int shmid, int nr, int wartosc);
+void ustaw_semafor(int semid, int nr, int wartosc);
 void zajmij(int semid, int nr);
 void zwolnij(int semid,int nr);
 void usun_semafory(int semid);
@@ -31,7 +31,10 @@ void usun_semafory(int semid);
 int utworz_kolejke();
 void usun_kolejke(int msgid);
 
-const long TYP_DO_KASY = 1;
+const long TYP_VIP = 1;
+const long TYP_DO_KASY = 2;
+const int PROMIL_VIP = 10;
+
 struct Komunikat{
     long mtype;
     int pid;
