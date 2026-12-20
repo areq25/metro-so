@@ -44,3 +44,6 @@ struct Komunikat{
 int pobierz_kolejke();
 void wyslij(int msgid, Komunikat* k);
 void odbierz(int msgid, Komunikat* k, long typ);
+
+int pobierz_pamiec();
+int pobierz_semafory();

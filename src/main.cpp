@@ -9,7 +9,7 @@
 #include <vector>
 #include <cstdlib>
 
-pid_t uruchom(const char* program, const char* argument){
+pid_t uruchom(const char* program, const char* arg1 = nullptr, const char* arg2 = nullptr){
     fflush(stdout);
     pid_t pid = fork();
     if(pid == -1){
@@ -17,7 +17,7 @@ pid_t uruchom(const char* program, const char* argument){
         zglos_blad("nie udalo sie utworzyc procesu");
     }
     if(pid == 0){
-        execl(program, program, argument, (char*)nullptr);
+        execl(program, program, arg1, arg2, (char*)nullptr);
         perror("execl");
         _exit(1);
     }
@@ -50,12 +50,15 @@ int main(int argc, char* argv[]){
 
         int msgid = utworz_kolejke();
 
-        uruchom("./bin/zawiadowca", nullptr);
-        uruchom("./bin/kasa", nullptr);
+        uruchom("./bin/zawiadowca");
+        uruchom("./bin/kasa");
+
+        char czas[12];
         for(int i=0; i<p.N;i++){
             char numer[12];
             snprintf(numer, sizeof(numer), "%d", i);
-            uruchom("./bin/maszynista", numer);
+            snprintf(czas, sizeof(czas), "%d", p.T);
+            uruchom("./bin/maszynista", numer, czas);
         }
 
         srand(getpid());
@@ -63,7 +66,7 @@ int main(int argc, char* argv[]){
         
         for(int i = 0; i < p.pasazerowie; i++){
             usleep(rand() % 200000);
-            pasazerowie.push_back(uruchom("./bin/pasazer", nullptr));
+            pasazerowie.push_back(uruchom("./bin/pasazer"));
         }
         
         for(pid_t pid : pasazerowie){
@@ -75,7 +78,12 @@ int main(int argc, char* argv[]){
         koniec.pid = 0;
         koniec.kierunek = 0;
         wyslij(msgid, &koniec);
-
+        
+        zajmij(semid, SEM_MUTEX);
+        stan->dworzec_zamkniety = 1;
+        zwolnij(semid, SEM_MUTEX);
+        loguj("main", "dworzec zamkniety");
+        
         while(wait(nullptr)>0){
         }
 

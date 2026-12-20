@@ -139,3 +139,21 @@ void odbierz(int msgid, Komunikat* k, long typ){
         zglos_blad("nie udalo sie odebrac komunikatu");
     }
 }
+
+int pobierz_pamiec(){
+    int shmid = shmget(klucz('M'), sizeof(StanStacji), 0600);
+    if(shmid == -1){
+        perror("shmget");
+        zglos_blad("nie udalo sie pobrac pamieci dzielonej");
+    }
+    return shmid;
+}
+
+int pobierz_semafory(){
+    int semid = semget(klucz('S'), LICZBA_SEM, 0600);
+    if(semid == -1){
+        perror("semget");
+        zglos_blad("nie udalo sie pobrac semaforu");
+    }
+    return semid;
+}
