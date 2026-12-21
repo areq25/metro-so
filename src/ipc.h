@@ -34,11 +34,13 @@ void usun_kolejke(int msgid);
 const long TYP_VIP = 1;
 const long TYP_DO_KASY = 2;
 const int PROMIL_VIP = 10;
+const long TYP_ZAWIADOWCA = 3;
 
 struct Komunikat{
     long mtype;
     int pid;
     int kierunek;
+    int numer;
 };
 
 int pobierz_kolejke();

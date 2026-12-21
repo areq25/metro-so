@@ -153,7 +153,7 @@ int pobierz_semafory(){
     int semid = semget(klucz('S'), LICZBA_SEM, 0600);
     if(semid == -1){
         perror("semget");
-        zglos_blad("nie udalo sie pobrac semaforu");
+        zglos_blad("nie udalo sie pobrac semaforow");
     }
     return semid;
 }

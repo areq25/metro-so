@@ -17,6 +17,7 @@ int main(int argc, char* argv[]){
     try{
         int shmid = pobierz_pamiec();
         int semid = pobierz_semafory();
+        int msgid = pobierz_kolejke();
         StanStacji* stan = podlacz_pamiec(shmid);
         srand(getpid());
         int kierunek = numer % 2;
@@ -25,12 +26,6 @@ int main(int argc, char* argv[]){
             zajmij(semid, SEM_PERON);
             zajmij(semid, SEM_MUTEX);
             int zamkniety = stan->dworzec_zamkniety;
-            if(!zamkniety){
-                stan->pociag_na_peronie = numer;
-                stan->kierunek = kierunek;
-                stan->pasazerow = 0;
-                stan->rowerow = 0;
-            }
             zwolnij(semid, SEM_MUTEX);
 
             if(zamkniety){
@@ -38,6 +33,14 @@ int main(int argc, char* argv[]){
                 break;
             }
             
+            Komunikat k;
+            k.mtype = TYP_ZAWIADOWCA;
+            k.pid = getpid();
+            k.kierunek = kierunek;
+            k.numer = numer;
+            wyslij(msgid, &k);
+            odbierz(msgid, &k, getpid());
+
             snprintf(tekst, sizeof(tekst), "pociag %d wjechal na peron, kierunek %c", numer, kierunek == 0 ? 'A' : 'B');
             loguj("maszynista", tekst);
 

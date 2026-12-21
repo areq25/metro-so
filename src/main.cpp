@@ -54,11 +54,12 @@ int main(int argc, char* argv[]){
         uruchom("./bin/kasa");
 
         char czas[12];
+        snprintf(czas, sizeof(czas), "%d", p.T);
+        std::vector<pid_t> maszynisci;
         for(int i=0; i<p.N;i++){
             char numer[12];
             snprintf(numer, sizeof(numer), "%d", i);
-            snprintf(czas, sizeof(czas), "%d", p.T);
-            uruchom("./bin/maszynista", numer, czas);
+            maszynisci.push_back(uruchom("./bin/maszynista", numer, czas));
         }
 
         srand(getpid());
@@ -77,6 +78,7 @@ int main(int argc, char* argv[]){
         koniec.mtype = TYP_DO_KASY;
         koniec.pid = 0;
         koniec.kierunek = 0;
+        koniec.numer = 0;
         wyslij(msgid, &koniec);
         
         zajmij(semid, SEM_MUTEX);
@@ -84,6 +86,17 @@ int main(int argc, char* argv[]){
         zwolnij(semid, SEM_MUTEX);
         loguj("main", "dworzec zamkniety");
         
+        for (pid_t pid : maszynisci) {
+            waitpid(pid, nullptr, 0);
+        }
+
+        Komunikat koniec_z;
+        koniec_z.mtype = TYP_ZAWIADOWCA;
+        koniec_z.pid = 0;
+        koniec_z.kierunek = 0;
+        koniec_z.numer = 0;
+        wyslij(msgid, &koniec_z);
+
         while(wait(nullptr)>0){
         }
 
