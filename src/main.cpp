@@ -38,6 +38,8 @@ int main(int argc, char* argv[]){
         ustaw_semafor(semid, SEM_DRZWI_1, 1);
         ustaw_semafor(semid, SEM_DRZWI_2, 1);
         ustaw_semafor(semid, SEM_DRZWI_ROWER, 1);
+        ustaw_semafor(semid, SEM_MIEJSCA_A, 0);
+        ustaw_semafor(semid, SEM_MIEJSCA_B, 0);
         ustaw_semafor(semid, SEM_PERON, 1);
         
         zajmij(semid, SEM_MUTEX);
@@ -45,6 +47,11 @@ int main(int argc, char* argv[]){
         stan->kierunek = 0;
         stan->pasazerow = 0;
         stan->rowerow = 0;
+        stan->P = p.P;
+        stan->R = p.R;
+        for(int i=0;i<3;i++){
+            stan->kolejka[i] = 0;
+        }
         stan->dworzec_zamkniety = 0;
         zwolnij(semid, SEM_MUTEX);
 

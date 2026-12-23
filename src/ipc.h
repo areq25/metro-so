@@ -6,6 +6,9 @@ struct StanStacji {
     int pasazerow;
     int rowerow;
     int dworzec_zamkniety;
+    int P;
+    int R;
+    int kolejka[3];
 };
 
 enum {
@@ -13,6 +16,8 @@ enum {
     SEM_DRZWI_1,
     SEM_DRZWI_2,
     SEM_DRZWI_ROWER,
+    SEM_MIEJSCA_A,
+    SEM_MIEJSCA_B,
     SEM_PERON,
     LICZBA_SEM
 };

@@ -19,6 +19,11 @@ int main(int argc, char* argv[]){
         int semid = pobierz_semafory();
         int msgid = pobierz_kolejke();
         StanStacji* stan = podlacz_pamiec(shmid);
+
+        zajmij(semid, SEM_MUTEX);
+        int miejsca = stan->P;
+        zwolnij(semid, SEM_MUTEX);
+
         srand(getpid());
         int kierunek = numer % 2;
         
@@ -41,6 +46,9 @@ int main(int argc, char* argv[]){
             wyslij(msgid, &k);
             odbierz(msgid, &k, getpid());
 
+            int sem_miejsca = (kierunek == 0) ? SEM_MIEJSCA_A : SEM_MIEJSCA_B;
+            ustaw_semafor(semid, sem_miejsca, miejsca);
+
             snprintf(tekst, sizeof(tekst), "pociag %d wjechal na peron, kierunek %c", numer, kierunek == 0 ? 'A' : 'B');
             loguj("maszynista", tekst);
 
@@ -48,9 +56,11 @@ int main(int argc, char* argv[]){
 
             zajmij(semid, SEM_MUTEX);
             stan->pociag_na_peronie = -1;
+            int ilu = stan->pasazerow;
             zwolnij(semid, SEM_MUTEX);
+            ustaw_semafor(semid, sem_miejsca,0);
 
-            snprintf(tekst, sizeof(tekst), "pociag %d odjechal w kierunku %c", numer, kierunek == 0 ? 'A' : 'B');
+            snprintf(tekst, sizeof(tekst), "pociag %d odjechal w kierunku %c, pasazerow: %d", numer, kierunek == 0 ? 'A' : 'B', ilu);
             loguj("maszynista", tekst);
             zwolnij(semid, SEM_PERON);
 
